@@ -1,5 +1,7 @@
 # Bower — wSOL restaking with layered rewards
 
+**Program ID (Solana mainnet):** `5ZfN6LSr6zp54uBRnjbK83jwyeNrts2AwhfnBobruXyt`
+
 Bower is a restaking protocol for SOL: deposit wrapped SOL once and earn
 **two stacked sources of yield** —
 
