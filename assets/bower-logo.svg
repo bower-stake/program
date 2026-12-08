@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Bower avenue mark</title>
+  <desc id="desc">Two facing curved walls form an abstract bower and a central path in negative space.</desc>
+  <rect width="1024" height="1024" fill="#12372E"/>
+  <path fill="#EFEFE6" d="
+    M192 784V486
+    C192 314 304 204 472 170
+    C382 260 340 366 340 486
+    V784H192Z
+
+    M832 784V486
+    C832 314 720 204 552 170
+    C642 260 684 366 684 486
+    V784H832Z
+  "/>
+  <rect x="160" y="824" width="704" height="24" rx="12" fill="#EFEFE6"/>
+</svg>

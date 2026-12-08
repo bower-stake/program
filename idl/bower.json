@@ -1,0 +1,2231 @@
+{
+  "address": "5ZfN6LSr6zp54uBRnjbK83jwyeNrts2AwhfnBobruXyt",
+  "metadata": {
+    "name": "bower",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Permissionless wSOL restaking vault on top of Kamino Lend (KLend)"
+  },
+  "docs": [
+    "Permissionless wSOL restaking vault on top of Kamino Lend (KLend).",
+    "",
+    "Users deposit wSOL and receive shares minted 1:1 against the kTokens",
+    "(reserve collateral) the vault holds. Since the kToken exchange rate grows",
+    "as the Kamino reserve accrues lending interest, a share is an appreciating",
+    "claim on the restaked position. The vault PDA is the sole authority over",
+    "all funds; the admin can pause, tune fees, collect accrued fees, and",
+    "sweep surplus that is not owed to depositors.",
+    "",
+    "Additional rewards from Bower's own incentive emissions stream: the vault",
+    "treasury streams reward tokens to stakers per slot, pro-rata by share weight,",
+    "alongside the base yield."
+  ],
+  "instructions": [
+    {
+      "name": "accept_authority",
+      "discriminator": [
+        107,
+        86,
+        198,
+        91,
+        33,
+        12,
+        107,
+        160
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "add_rewards",
+      "docs": [
+        "Direct reward operation (disabled for now): the reward mint authority",
+        "funds the pool by minting into the reward treasury."
+      ],
+      "discriminator": [
+        88,
+        186,
+        25,
+        227,
+        38,
+        137,
+        81,
+        23
+      ],
+      "accounts": [
+        {
+          "name": "mint_authority",
+          "docs": [
+            "The reward mint's mint authority (checked against the mint on-chain)."
+          ],
+          "signer": true
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "reward_mint",
+          "docs": [
+            "mint_to increments `supply`, so the mint must be CPI-writable."
+          ],
+          "writable": true
+        },
+        {
+          "name": "reward_cfg",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  119,
+                  97,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "reward_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "reward_treasury",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "claim_rewards",
+      "discriminator": [
+        4,
+        144,
+        132,
+        71,
+        116,
+        23,
+        151,
+        80
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "reward_mint"
+        },
+        {
+          "name": "reward_cfg",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  119,
+                  97,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "reward_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "reward_treasury",
+          "writable": true
+        },
+        {
+          "name": "user_reward_ata",
+          "writable": true
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_position",
+      "discriminator": [
+        123,
+        134,
+        81,
+        0,
+        49,
+        68,
+        98,
+        98
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "docs": [
+            "Receives the position's rent back."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "position_owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "position_owner"
+        },
+        {
+          "name": "reward_cfg",
+          "docs": [
+            "Optional pair: required only when forgiving unpayable pending rewards",
+            "(the config records the forgiveness in `total_pending` and",
+            "`emitted_liability`; the treasury account proves there is nothing",
+            "left to pay with)."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "reward_treasury",
+          "optional": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "collect_fees",
+      "discriminator": [
+        164,
+        152,
+        207,
+        99,
+        30,
+        186,
+        19,
+        182
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "vault_sol",
+          "writable": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "treasury",
+          "writable": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "deposit",
+      "discriminator": [
+        242,
+        35,
+        198,
+        137,
+        82,
+        225,
+        242,
+        182
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "position",
+          "docs": [
+            "The position receiving the funds. Its original identity may differ",
+            "from the depositor when funding an existing position."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "position_owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "position_owner"
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.kamino_reserve",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "sol_mint",
+          "docs": [
+            "The reserve's liquidity mint — CPI-writable per the KLend layout."
+          ],
+          "writable": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault_sol",
+          "writable": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault_ctoken",
+          "writable": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "user_sol",
+          "writable": true
+        },
+        {
+          "name": "kamino_program"
+        },
+        {
+          "name": "kamino_reserve",
+          "writable": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "kamino_market"
+        },
+        {
+          "name": "reserve_liquidity_supply",
+          "writable": true
+        },
+        {
+          "name": "reserve_collateral_mint",
+          "writable": true
+        },
+        {
+          "name": "lending_market_authority",
+          "docs": [
+            "find_program_address([\"lma\", market], klend) per klend-sdk seeds.ts",
+            "(verified against the live deployment 2026-10-18). KLend re-derives",
+            "and validates it inside the CPI; this fails fast and keeps the",
+            "account honest even if the CPI layout drifts."
+          ]
+        },
+        {
+          "name": "instruction_sysvar",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        },
+        {
+          "name": "last_restart_sysvar",
+          "address": "SysvarLastRestartS1ot1111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "reward_cfg",
+          "docs": [
+            "Required while a reward stream is live (rejected if omitted); must be",
+            "omitted when no stream exists. Must be `mut` — without the flag the",
+            "client marks it read-only and anchor silently drops the accrual write."
+          ],
+          "writable": true,
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "min_shares_out",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "fund_rewards",
+      "discriminator": [
+        114,
+        64,
+        163,
+        112,
+        175,
+        167,
+        19,
+        121
+      ],
+      "accounts": [
+        {
+          "name": "funder",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "reward_cfg",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  119,
+                  97,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "reward_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "reward_mint"
+        },
+        {
+          "name": "reward_treasury",
+          "writable": true
+        },
+        {
+          "name": "funder_reward_ata",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "grant_rewards",
+      "docs": [
+        "Direct reward operation (disabled for now): the authority grants",
+        "claimable rewards to a position."
+      ],
+      "discriminator": [
+        168,
+        49,
+        33,
+        137,
+        253,
+        107,
+        112,
+        24
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "user",
+          "docs": [
+            "Owner of the granted position; only its pubkey is used (PDA seed)."
+          ]
+        },
+        {
+          "name": "reward_mint"
+        },
+        {
+          "name": "reward_cfg",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  119,
+                  97,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "reward_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initialize",
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "kamino_reserve"
+              }
+            ]
+          }
+        },
+        {
+          "name": "sol_mint",
+          "writable": true
+        },
+        {
+          "name": "reserve_liquidity_mint",
+          "docs": [
+            "The reserve's liquidity mint must be exactly the wSOL mint the deployer",
+            "chose — this is what keeps the vault ↔ reserve pairing honest."
+          ]
+        },
+        {
+          "name": "vault_sol",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_ctoken",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "reserve_collateral_mint",
+          "docs": [
+            "Kamino kToken mint of the target reserve."
+          ]
+        },
+        {
+          "name": "kamino_reserve"
+        },
+        {
+          "name": "kamino_market"
+        },
+        {
+          "name": "kamino_program"
+        },
+        {
+          "name": "treasury",
+          "docs": [
+            "wSOL token account receiving withdrawal fees."
+          ],
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "withdraw_fee_bps",
+          "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "initialize_reward",
+      "discriminator": [
+        95,
+        135,
+        192,
+        196,
+        242,
+        129,
+        230,
+        68
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "sol_mint",
+          "docs": [
+            "The vault's wSOL mint (`has_one`). The reward mint must differ from it."
+          ],
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "reward_mint"
+        },
+        {
+          "name": "reward_cfg",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  119,
+                  97,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "reward_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "reward_treasury",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  119,
+                  97,
+                  114,
+                  100,
+                  95,
+                  116,
+                  114,
+                  101,
+                  97,
+                  115,
+                  117,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "reward_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "emissions_per_slot",
+          "type": "u64"
+        },
+        {
+          "name": "emissions_until_slot",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "pause",
+      "discriminator": [
+        211,
+        22,
+        221,
+        251,
+        74,
+        121,
+        193,
+        47
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "paused",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "propose_authority",
+      "discriminator": [
+        20,
+        148,
+        236,
+        198,
+        76,
+        119,
+        99,
+        142
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "new_authority",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "recover_rewards",
+      "discriminator": [
+        110,
+        193,
+        137,
+        83,
+        122,
+        94,
+        34,
+        106
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "reward_mint"
+        },
+        {
+          "name": "reward_cfg",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  119,
+                  97,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "reward_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "reward_treasury",
+          "writable": true
+        },
+        {
+          "name": "admin_reward_ata",
+          "writable": true
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "set_emissions",
+      "discriminator": [
+        50,
+        187,
+        0,
+        228,
+        102,
+        196,
+        211,
+        53
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "reward_cfg",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  119,
+                  97,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "reward_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "reward_mint"
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "emissions_per_slot",
+          "type": "u64"
+        },
+        {
+          "name": "emissions_until_slot",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "set_reward_ops_disabled",
+      "docs": [
+        "Authority-only switch for the direct reward operations below. They",
+        "ship DISABLED for now; this is the only way to open them."
+      ],
+      "discriminator": [
+        147,
+        140,
+        156,
+        119,
+        2,
+        103,
+        57,
+        60
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "disabled",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "set_treasury",
+      "discriminator": [
+        57,
+        97,
+        196,
+        95,
+        195,
+        206,
+        106,
+        136
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "new_treasury",
+          "docs": [
+            "New fee destination; must be a wSOL token account, and not `vault_sol`."
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "set_withdraw_fee",
+      "discriminator": [
+        33,
+        223,
+        102,
+        118,
+        225,
+        116,
+        8,
+        238
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "withdraw_fee_bps",
+          "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "sweep_surplus",
+      "discriminator": [
+        144,
+        67,
+        197,
+        177,
+        218,
+        200,
+        50,
+        24
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "vault_sol",
+          "writable": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault_ctoken",
+          "writable": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "treasury",
+          "writable": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "admin_ctoken",
+          "docs": [
+            "Admin's kToken account. Mint-checked against the vault's kToken",
+            "account; a self-transfer (passing `vault_ctoken` here) fails in the",
+            "token program and rolls the instruction back."
+          ],
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "withdraw",
+      "discriminator": [
+        183,
+        18,
+        70,
+        156,
+        148,
+        109,
+        161,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "signer": true
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "position_owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "position_owner"
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.kamino_reserve",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "sol_mint",
+          "docs": [
+            "The reserve's liquidity mint — CPI-writable per the KLend layout."
+          ],
+          "writable": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault_sol",
+          "writable": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault_ctoken",
+          "writable": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "user_sol",
+          "writable": true
+        },
+        {
+          "name": "kamino_program"
+        },
+        {
+          "name": "kamino_reserve",
+          "writable": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "kamino_market"
+        },
+        {
+          "name": "reserve_collateral_mint",
+          "writable": true
+        },
+        {
+          "name": "reserve_liquidity_supply",
+          "writable": true
+        },
+        {
+          "name": "lending_market_authority",
+          "docs": [
+            "find_program_address([\"lma\", market], klend) per klend-sdk seeds.ts",
+            "(verified against the live deployment 2026-10-18). KLend re-derives",
+            "and validates it inside the CPI; this fails fast and keeps the",
+            "account honest even if the CPI layout drifts."
+          ]
+        },
+        {
+          "name": "instruction_sysvar",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "reward_cfg",
+          "docs": [
+            "Required while a reward stream is live (rejected if omitted); must be",
+            "omitted when no stream exists. Must be `mut` — without the flag the",
+            "client marks it read-only and anchor silently drops the accrual write."
+          ],
+          "writable": true,
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "shares",
+          "type": "u64"
+        },
+        {
+          "name": "min_sol_out",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Position",
+      "discriminator": [
+        170,
+        188,
+        143,
+        228,
+        122,
+        64,
+        247,
+        208
+      ]
+    },
+    {
+      "name": "RewardVault",
+      "discriminator": [
+        201,
+        22,
+        221,
+        167,
+        208,
+        16,
+        210,
+        33
+      ]
+    },
+    {
+      "name": "Vault",
+      "discriminator": [
+        211,
+        8,
+        232,
+        43,
+        2,
+        152,
+        117,
+        119
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "Deposited",
+      "discriminator": [
+        111,
+        141,
+        26,
+        45,
+        161,
+        35,
+        100,
+        57
+      ]
+    },
+    {
+      "name": "RewardsAdded",
+      "discriminator": [
+        7,
+        18,
+        157,
+        69,
+        121,
+        115,
+        150,
+        66
+      ]
+    },
+    {
+      "name": "RewardsClaimed",
+      "discriminator": [
+        75,
+        98,
+        88,
+        18,
+        219,
+        112,
+        88,
+        121
+      ]
+    },
+    {
+      "name": "RewardsGranted",
+      "discriminator": [
+        199,
+        148,
+        38,
+        34,
+        144,
+        29,
+        160,
+        92
+      ]
+    },
+    {
+      "name": "RewardsRecovered",
+      "discriminator": [
+        195,
+        6,
+        127,
+        44,
+        194,
+        213,
+        102,
+        50
+      ]
+    },
+    {
+      "name": "Withdrawn",
+      "discriminator": [
+        20,
+        89,
+        223,
+        198,
+        194,
+        124,
+        219,
+        13
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Paused",
+      "msg": "Vault is paused"
+    },
+    {
+      "code": 6001,
+      "name": "ZeroAmount",
+      "msg": "Amount must be greater than zero"
+    },
+    {
+      "code": 6002,
+      "name": "ZeroMinted",
+      "msg": "Reserve minted zero collateral for the deposit"
+    },
+    {
+      "code": 6003,
+      "name": "SlippageExceeded",
+      "msg": "SOL received is below the requested minimum"
+    },
+    {
+      "code": 6004,
+      "name": "FeeTooHigh",
+      "msg": "Fee exceeds the maximum allowed (MAX_FEE_BPS)"
+    },
+    {
+      "code": 6005,
+      "name": "Overflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6006,
+      "name": "KaminoProgramInvalid",
+      "msg": "Kamino program must be the canonical mainnet KLend program"
+    },
+    {
+      "code": 6007,
+      "name": "WrongReserveMint",
+      "msg": "Reserve liquidity mint does not match the vault wSOL mint"
+    },
+    {
+      "code": 6008,
+      "name": "EmissionsWindowInvalid",
+      "msg": "Emissions window must end in the future"
+    },
+    {
+      "code": 6009,
+      "name": "RewardMintNotAllowed",
+      "msg": "Reward mint must differ from the share mint"
+    },
+    {
+      "code": 6010,
+      "name": "MalformedRewardAccounts",
+      "msg": "Reward accounts must come in (config, user_checkpoint) pairs"
+    },
+    {
+      "code": 6011,
+      "name": "RewardConfigMismatch",
+      "msg": "Reward config does not belong to this vault/user pair"
+    },
+    {
+      "code": 6012,
+      "name": "NothingToClaim",
+      "msg": "No rewards accrued to claim"
+    },
+    {
+      "code": 6013,
+      "name": "InsufficientShares",
+      "msg": "Position does not hold enough shares"
+    },
+    {
+      "code": 6014,
+      "name": "PositionNotEmpty",
+      "msg": "Position still holds shares or unclaimed rewards"
+    },
+    {
+      "code": 6015,
+      "name": "ClockSysvarInvalid",
+      "msg": "Clock account is not the canonical clock sysvar"
+    },
+    {
+      "code": 6016,
+      "name": "EmissionsCapExceeded",
+      "msg": "Emissions exceed MAX_EMISSIONS_PER_SLOT"
+    },
+    {
+      "code": 6017,
+      "name": "NotPendingAuthority",
+      "msg": "Signer is not the pending authority"
+    },
+    {
+      "code": 6018,
+      "name": "WindowActive",
+      "msg": "Emission window is still active"
+    },
+    {
+      "code": 6019,
+      "name": "RewardCheckpointRequired",
+      "msg": "A reward stream is live: pass its config account to checkpoint emissions"
+    },
+    {
+      "code": 6020,
+      "name": "NoRewardStream",
+      "msg": "Vault has no reward stream; omit the reward config account"
+    },
+    {
+      "code": 6021,
+      "name": "RewardMintMismatch",
+      "msg": "Reward config mint does not match the vault's stream"
+    },
+    {
+      "code": 6022,
+      "name": "RewardStreamExists",
+      "msg": "Vault already has a reward stream (single-stream design)"
+    },
+    {
+      "code": 6023,
+      "name": "NothingToRecover",
+      "msg": "No recoverable reward surplus beyond promised rewards"
+    },
+    {
+      "code": 6024,
+      "name": "KaminoAccountInvalid",
+      "msg": "Kamino reserve/market account is not owned by the KLend program"
+    },
+    {
+      "code": 6025,
+      "name": "CollateralMintInvalid",
+      "msg": "Reserve collateral mint must differ from the wSOL mint"
+    },
+    {
+      "code": 6026,
+      "name": "CtokenMintMismatch",
+      "msg": "Vault token account mint does not match the reserve's mint"
+    },
+    {
+      "code": 6027,
+      "name": "LedgerInconsistent",
+      "msg": "Vault kToken balance is below total shares (ledger invariant broken)"
+    },
+    {
+      "code": 6028,
+      "name": "TreasuryInvalid",
+      "msg": "Fee treasury cannot be the vault's own wSOL account"
+    },
+    {
+      "code": 6029,
+      "name": "NothingToSweep",
+      "msg": "No surplus wSOL or kTokens to sweep"
+    },
+    {
+      "code": 6030,
+      "name": "WithdrawDelayActive",
+      "msg": "The position is still inside the withdrawal delay after its latest deposit"
+    },
+    {
+      "code": 6031,
+      "name": "RewardOpsDisabled",
+      "msg": "The add/grant reward operations are disabled on this vault"
+    },
+    {
+      "code": 6032,
+      "name": "NotMintAuthority",
+      "msg": "Signer is not the reward mint's mint authority"
+    },
+    {
+      "code": 6033,
+      "name": "EmissionsRateZero",
+      "msg": "Emissions rate must be greater than zero"
+    },
+    {
+      "code": 6034,
+      "name": "UnauthorizedInitializer",
+      "msg": "Only the designated deployer may initialize a vault"
+    }
+  ],
+  "types": [
+    {
+      "name": "Deposited",
+      "docs": [
+        "Emitted on every deposit so indexers can chart price-per-share history",
+        "and compute trailing APY (kToken/wSOL rate = reserve value per share)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "sol_in",
+            "type": "u64"
+          },
+          {
+            "name": "ctokens_minted",
+            "type": "u64"
+          },
+          {
+            "name": "total_shares",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Position",
+      "docs": [
+        "The one account per original (vault, user) identity: stake and reward state.",
+        "PDA seeds: [b\"position\", vault, original owner]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "docs": [
+              "Current position authority."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "shares",
+            "docs": [
+              "Share units backing this position (= kTokens minted at deposit time,",
+              "accumulated across deposits). Claim = shares / vault.total_shares."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "reward_per_share_paid",
+            "docs": [
+              "Accumulator value at the user's last reward checkpoint."
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "pending_rewards",
+            "docs": [
+              "Rewards accrued but not yet claimed."
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "last_deposit_slot",
+            "docs": [
+              "Slot of the latest deposit. `0` until the first one.",
+              "The whole position stays locked until `last_deposit_slot +",
+              "WITHDRAW_DELAY_SLOTS`, including shares from earlier deposits."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RewardVault",
+      "docs": [
+        "Emissions config for the vault's single reward token, Synthetix-style.",
+        "",
+        "Global accumulator: on every touch (deposit/withdraw/claim),",
+        "`per_share_stored += dt * emissions_per_slot * REWARD_SCALE / total_shares`,",
+        "capped at `emissions_until_slot`. The admin must pre-fund the treasury for",
+        "the whole emission window; an underfunded stream pays what it can."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "docs": [
+              "Parent vault PDA."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "reward_mint",
+            "docs": [
+              "Reward token distributed to position holders."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "reward_treasury",
+            "docs": [
+              "Token account holding undistributed rewards (authority = vault PDA)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "emissions_per_slot",
+            "docs": [
+              "Raw tokens emitted per slot while active."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "emissions_until_slot",
+            "docs": [
+              "Slot at which emissions stop."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "last_update_slot",
+            "docs": [
+              "Last slot the accumulator was updated."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "per_share_stored",
+            "docs": [
+              "Global per-share reward accumulator, in REWARD_SCALE units."
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "total_pending",
+            "docs": [
+              "Checkpointed-but-unclaimed rewards summed over all positions.",
+              "Subset of `emitted_liability` (a position that has not been touched",
+              "yet is owed but not yet in this sum)."
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "emitted_liability",
+            "docs": [
+              "Raw tokens emitted while shares were outstanding. An upper bound on",
+              "what checkpoints can pay, including a single checkpoint that spans",
+              "several intervals (that floor can exceed the sum of the per-interval",
+              "floors). Decreased on claim and on a proven forgiveness.",
+              "`recover_rewards` may only take the treasury balance above this, and",
+              "only after accruing to the end of the window. A few raw units can",
+              "remain here forever when no checkpoint can reach them."
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "bump",
+            "docs": [
+              "Config PDA bump."
+            ],
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RewardsAdded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RewardsClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RewardsGranted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RewardsRecovered",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Vault",
+      "docs": [
+        "Global vault state, one per (vault seed, kamino reserve) pair.",
+        "",
+        "The vault is the sole custodian: user wSOL flows through the vault's wSOL",
+        "account into a Kamino reserve, and the resulting kTokens (reserve collateral)",
+        "stay in the vault's kToken account. There is no receipt token — each user",
+        "holds a single `Position` PDA whose `shares` (minted-collateral units) are",
+        "the claim on the pool, so rsSOL-style extra tokens don't exist."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "docs": [
+              "Admin: can pause, set the withdrawal fee and fee treasury."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "sol_mint",
+            "docs": [
+              "wSOL mint this vault accepts for deposits."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "kamino_program",
+            "docs": [
+              "Kamino KLend program the CPIs target (or a mock in tests)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "kamino_market",
+            "docs": [
+              "KLend market the reserve belongs to."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "kamino_reserve",
+            "docs": [
+              "KLend reserve the vault restakes into."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "vault_sol",
+            "docs": [
+              "Vault-owned wSOL token account (pre-restake buffer / redemption sink)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "vault_ctoken",
+            "docs": [
+              "Vault-owned kToken account holding the restaked collateral."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "docs": [
+              "wSOL token account receiving withdrawal fees."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "reward_mint",
+            "docs": [
+              "Reward mint of the vault's single emission stream",
+              "(`Pubkey::default()` = no stream). Set once by `initialize_reward`;",
+              "its presence is what makes the deposit/withdraw reward checkpoint",
+              "mandatory — without an on-chain flag the checkpoint would be a",
+              "client-optional account and a late depositor could omit it to farm",
+              "emissions accrued before their shares existed (fixed 2026-10-18)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "total_shares",
+            "docs": [
+              "Sum of all position shares; the reward emission denominator."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "withdraw_fee_bps",
+            "docs": [
+              "Withdrawal fee in basis points, capped at MAX_FEE_BPS."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "pending_fees",
+            "docs": [
+              "Fees assessed on withdrawals and not yet moved to `treasury`.",
+              "They sit in `vault_sol` until `collect_fees`, so a frozen or",
+              "self-referential treasury cannot revert the user's exit."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "paused",
+            "docs": [
+              "TEMPORARILY CLOSED, waiting for an audit. Kill switch for fresh",
+              "stakes: while paused, only deposits into positions that ALREADY hold",
+              "shares are accepted — a deposit into a share-less position (new",
+              "`init_if_needed` account, a drained or empty shell) reverts with",
+              "`Paused`. Withdrawals are NEVER pausable — funds must always be",
+              "exitable (audit M-1). Flipped by the vault authority in `pause`."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "pending_authority",
+            "docs": [
+              "Two-step authority handover: set by the current authority, must be",
+              "accepted by the new key before it takes effect."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "reward_ops_disabled",
+            "docs": [
+              "Kill switch for the direct reward operations (`add_rewards`,",
+              "`grant_rewards`). Initialized `true` — the feature ships DISABLED",
+              "for now; the authority can open it later via",
+              "`set_reward_ops_disabled(false)`. Only those two instructions are",
+              "gated: emissions, `fund_rewards`, claims and recovery are unaffected."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "docs": [
+              "Vault PDA bump."
+            ],
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Withdrawn",
+      "docs": [
+        "Emitted on every withdrawal (same APY-indexing purpose as `Deposited`)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "sol_out",
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          },
+          {
+            "name": "total_shares",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ]
+}

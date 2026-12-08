@@ -1,0 +1,17 @@
+.anchor
+.DS_Store
+target
+node_modules
+**/*.rs.bk
+test-ledger
+.yarn
+
+# forked-mainnet fixture state (re-clone with NO_SNAPSHOT= bash scripts/simnet.sh)
+tests/fixture-snapshot.json
+tests/fixture-snapshot.json.local
+.surfpool/
+tests/.surfpool/
+
+# operation keypairs — never commit (keys/admin.json, keys/user.json)
+keys/*
+!keys/.gitkeep
